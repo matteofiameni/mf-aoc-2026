@@ -11,7 +11,7 @@ scale model of a factory, with one area per day and one numbered door per star.
 The goal is solvers whose execution can be inspected. Out of scope: benchmarking,
 downloading inputs, and distributing puzzle texts or personal inputs.
 
-![Overview of the website: a list of twelve areas beside an isometric model of the factory, with two doors open.](docs/plant.png)
+![Overview of the website: a list of areas beside an isometric model of the factory, with two doors open.](docs/plant.png)
 
 ## Requirements
 
@@ -168,6 +168,8 @@ the code, the fonts and three.js.
 
 [Matteo Fiameni](https://matteofiameni.com). Report problems through the repository's
 issues.
+
+Designed and directed by Matteo Fiameni. The code was developed with AI agents.
 
 ## License
 
