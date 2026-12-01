@@ -1,6 +1,6 @@
 export type Roof = "containers" | "stacks" | "sawtooth" | "gantry" | "vault" | "silos" | "boiler" | "loft" | "dome" | "ribbon" | "fans" | "gable";
 
-/** One area per day. Each has two drawers, one per part, so the plant counts 24 doors. */
+/** One area per day. Each has two drawers, one per part. */
 export const areas: { name: string; roof: Roof }[] = [
   { name: "Goods in", roof: "containers" },
   { name: "Foundry", roof: "stacks" },

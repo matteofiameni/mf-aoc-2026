@@ -21,7 +21,7 @@ export function plantPage(app: HTMLElement, days: AnyDay[]): () => void {
       ${mark}
       <h1>North Plant</h1>
       <p class="edition">Advent of Code 2026</p>
-      <p class="stars"><b>${stars}</b> of 24 stars</p>
+      <p class="stars"><b>${stars}</b> ${stars === 1 ? "star" : "stars"}</p>
     </header>
     <nav class="areas" aria-label="Areas">
       ${areas
@@ -29,11 +29,11 @@ export function plantPage(app: HTMLElement, days: AnyDay[]): () => void {
           const body = `<b>${code(i)}</b><span class="name">${area.name}</span>`;
           return solved[i]
             ? `<a href="#day-${i + 1}" data-area="${i}" aria-label="Day ${i + 1}, ${area.name}, ${solved[i]} of 2 stars">${body}${lamps(solved[i]!)}</a>`
-            : `<div class="off" data-area="${i}">${body}<span class="date">${i + 1} Dec</span></div>`;
+            : `<div class="off" data-area="${i}">${body}</div>`;
         })
         .join("")}
     </nav>
-    <div class="stage"><canvas role="img" aria-label="Scale model of the plant on a table, ${stars} of 24 doors open"></canvas>
+    <div class="stage"><canvas role="img" aria-label="Scale model of the plant on a table, ${stars} ${stars === 1 ? "door" : "doors"} open"></canvas>
     </div>
     <footer class="bar log"><span data-log role="status"></span><a class="author" href="https://matteofiameni.com" target="_blank" rel="noopener">matteofiameni.com</a></footer>`;
 
@@ -51,7 +51,7 @@ export function plantPage(app: HTMLElement, days: AnyDay[]): () => void {
 
   const idle =
     stars === 24
-      ? "All 24 doors are open. Select an area to enter."
+      ? "Every door is open. Select an area to enter."
       : matchMedia("(pointer: coarse)").matches
         ? "Tap a lit area to enter. Drag to turn the plant."
         : "Select a lit area to enter. Drag to turn the plant, scroll to zoom.";
@@ -63,7 +63,7 @@ export function plantPage(app: HTMLElement, days: AnyDay[]): () => void {
     const known = runs.get(index);
     if (known) return known;
     const area = areas[index]!;
-    if (!solved[index]) return `${area.name} has no power yet. It opens on ${index + 1} December.`;
+    if (!solved[index]) return `${area.name} has no power yet.`;
     const day = days.find((d) => d.number === index + 1)!;
     const input = day.parse(day.sample());
     const start = performance.now();
