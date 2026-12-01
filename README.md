@@ -1,0 +1,177 @@
+# mf-aoc-2026
+
+Advent of Code 2026 solvers in TypeScript, recorded step by step and replayed in 3D.
+
+Each solver is a generator: it yields its intermediate steps and returns the answer. Two
+hosts run the same solver code. A command line discards the steps and prints the answer; a
+static website records them and replays them as a 3D scene that can be paused, rewound and
+scrubbed. The website presents [Advent of Code 2026](https://adventofcode.com/2026) as the
+scale model of a factory, with one area per day and one numbered door per star.
+
+The goal is solvers whose execution can be inspected. Out of scope: benchmarking,
+downloading inputs, and distributing puzzle texts or personal inputs.
+
+![Overview of the website: a list of twelve areas beside an isometric model of the factory, with two doors open.](docs/plant.png)
+
+## Requirements
+
+- [Bun](https://bun.sh) 1.3 or later
+- A browser with WebGL for the 3D scenes; without it, the day reports still work
+
+```sh
+bun install
+```
+
+## Usage
+
+| Command | Result |
+| --- | --- |
+| `bun run dev` | Serves the website on a local address |
+| `bun run solve <day>` | Solves a day from `input/NN.txt`, for example `input/01.txt` |
+| `bun run check` | Type check and tests |
+| `bun run build` | Static website in `dist/` |
+
+`solve` prints one line per part, with the time of a single run:
+
+```text
+Part 1: <answer>  (<time> ms)
+Part 2: <answer>  (<time> ms)
+```
+
+Puzzle texts and inputs are not part of this repository, as
+[requested by the author](https://adventofcode.com/about) of Advent of Code. Git ignores
+`input/`. The website starts from a generated sample and accepts a pasted input.
+
+## Solutions
+
+The table lists the solved days. Complexity refers to the solver, without recording.
+
+| Day | Area | Approach | Complexity |
+| --- | --- | --- | --- |
+| [1](days/01) | Goods in | Hash map count, then sort | O(n + k log k) for n items and k distinct IDs |
+
+## Architecture
+
+There is no backend. The command line is a Bun process that reads one file. The website is
+a set of static files that runs on the browser's main thread, with hash routes and no
+server rewrites.
+
+```mermaid
+flowchart LR
+  accTitle: Runtime flow of a day
+  accDescr: Both hosts parse raw input and run the solver generator. The command line discards the steps and prints the answer. The website records steps and answer, then a cursor selects what the report and the scene show.
+  F[input/NN.txt] -->|read by the command line| P[Day.parse]
+  W[Sample or pasted text] -->|read by the website| P
+  P -->|typed input| G[Solver generator]
+  G -->|solve: steps discarded| T[Terminal]
+  G -->|record: steps kept| R[Steps and answer]
+  R --> V[Reporter: live table]
+  R --> S[Scene: WebGL canvas]
+  C[Cursor: playback or seek] -->|whole step| V
+  C -->|fractional position| S
+```
+
+The diagram reads left to right: both hosts share everything from `parse` to the solver and
+differ only in what they do with the yielded steps. The website also calls `solve` once
+after recording, to time the solver without the cost of storing steps.
+
+Dependencies point one way, from the hosts to the days to the engine:
+
+| Path | Responsibility | Depends on |
+| --- | --- | --- |
+| `engine/types.ts`, `engine/run.ts` | Contracts, and the two ways to run a solver | Nothing |
+| `cli/solve.ts` | Command line host | `days`, `engine` |
+| `engine/render.ts` | WebGL pipeline and its disposal | three.js |
+| `engine/brand.ts`, `engine/random.ts` | Colors, seeded random numbers | Nothing |
+| `days/NN` | Parser, solver, sample, report, scene and tests of a day | `engine`, three.js (scene only) |
+| `days/index.ts` | Registry: the only list of solved days | `days/NN` |
+| `site` | Website host: plant overview and day player | `days`, `engine`, three.js |
+
+### Contracts
+
+[`engine/types.ts`](engine/types.ts) defines the boundary between a day and its hosts.
+
+- **`Solver`** yields steps and returns the answer. It must not mutate its input, which is
+  shared between runs, and does not import rendering code.
+- **`Reporter`** binds to a recorded run and describes it after any number of steps, as rows
+  that the player lays out without knowing the puzzle.
+- **`Scene`** mounts a `Stage` whose `frame(cursor)` draws the run at that position. The
+  camera is the exception: the viewer can move it.
+- **`Day`** groups these with a parser, a seeded sample and the stars earned.
+
+### Design decisions
+
+| Decision | Instead of | Reason | Accepted cost |
+| --- | --- | --- | --- |
+| Solvers are generators | Callbacks, or a second solver written for the animation | One implementation; the host decides whether to keep the steps | Generator overhead in every measured time; each solver chooses its step granularity |
+| Record the whole run before playback | Checkpoints with replay, or streaming from a worker | Any step is reachable directly, with no undo logic | Memory grows with the steps; recording blocks the main thread |
+| State derived from a cursor | Animations advanced frame by frame | Play, rewind and seek share one path | Day 1 recomputes every container on each frame |
+| Scenes loaded on demand | A static import in each day | The command line does not load three.js | The player waits for the scene before its first run |
+| Reports as generic rows | Custom markup per day | A new day needs no changes in the player | One layout for every day |
+| Registry as the source of progress | A separate progress file | Doors, routes and the command line cannot disagree | Type parameters are erased at the registry |
+| Plain DOM, no UI framework | A component framework | Two views, one runtime dependency, static output | Events, escaping and teardown are written by hand |
+
+### Quality attributes
+
+| Attribute | How it is achieved | How it is checked |
+| --- | --- | --- |
+| Determinism | Samples come from a seeded generator | Day 1 tests assert the sample answers; registry tests compare `solve` and `record` |
+| Privacy | A pasted input stays in page memory; the code has no network or storage calls | Search the bundle, as shown below |
+| Input safety | Report text is escaped before it reaches the DOM; parse errors leave the previous run on screen | Parser tests; the rest by review |
+| Resilience | The area list and the day reports work without WebGL | By hand, with WebGL disabled in the browser |
+| Accessibility | Reduced motion, keyboard access to every lit area, focus moved on navigation | By hand |
+| Type safety | Strict compiler options, see [`tsconfig.json`](tsconfig.json) | `bun run check` |
+
+The privacy check prints `0` when the bundle holds none of these calls:
+
+```sh
+bun run build
+grep -cE 'fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie' dist/*.js
+```
+
+### Player
+
+The player shows the goal, the current phase, the live table and the measured solver time
+next to the scene. Seeking moves the cursor; everything on screen follows from it.
+
+![Day player on the generated sample: container stacks in 3D beside a live ranking of IDs, with playback controls below.](docs/day.png)
+
+## Limitations
+
+- The engine sets no limit on the number of steps, and nothing can be cancelled: a very
+  large input blocks the tab.
+- Solver time is one run on a warm engine, rounded by the browser. It is an indication, not
+  a benchmark, and is not comparable with the command line.
+- Pages fit one screen and never scroll, so text size follows the window and ignores the
+  browser's font size setting.
+- The camera of a scene has no keyboard controls.
+- A lost WebGL context is not recovered.
+- Scenes and pages have no automated tests.
+
+## Development
+
+To add a day:
+
+1. Create `days/NN` and export a `Day`.
+2. Register it in `days/index.ts`. The plant, the routes and the command line read it there.
+3. Add it to the [solutions](#solutions).
+4. Run `bun run check`.
+
+Tests use made-up data, so they need no puzzle input. Each day tests its own parser, solver
+and report; [`days/index.test.ts`](days/index.test.ts) checks that every registered day has
+its own area, one goal per part, and a sample on which `solve` and `record` agree.
+
+`dist/` uses relative URLs and must be served over HTTP. It includes the license notices of
+the code, the fonts and three.js.
+
+## Maintainer
+
+[Matteo Fiameni](https://matteofiameni.com). Report problems through the repository's
+issues.
+
+## License
+
+[MIT](LICENSE) © 2026 Matteo Fiameni. The fonts are
+[IBM Plex](https://github.com/IBM/plex), under the
+[SIL Open Font License](site/fonts/OFL-LICENSE.txt). [three.js](https://threejs.org) is
+under the MIT License.
