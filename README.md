@@ -49,6 +49,7 @@ The table lists the solved days. Complexity refers to the solver, without record
 | Day | Area | Approach | Complexity |
 | --- | --- | --- | --- |
 | [1](days/01) | Goods in | Hash map count, then sort | O(n + k log k) for n items and k distinct IDs |
+| [2](days/02) | Foundry | Distance between colors in a repeating cycle; part 2 greedy on the count of each color | O(n) for n instructions |
 
 ## Architecture
 
@@ -105,7 +106,7 @@ Dependencies point one way, from the hosts to the days to the engine:
 | --- | --- | --- | --- |
 | Solvers are generators | Callbacks, or a second solver written for the animation | One implementation; the host decides whether to keep the steps | Generator overhead in every measured time; each solver chooses its step granularity |
 | Record the whole run before playback | Checkpoints with replay, or streaming from a worker | Any step is reachable directly, with no undo logic | Memory grows with the steps; recording blocks the main thread |
-| State derived from a cursor | Animations advanced frame by frame | Play, rewind and seek share one path | Day 1 recomputes every container on each frame |
+| State derived from a cursor | Animations advanced frame by frame | Play, rewind and seek share one path | Scenes recompute their state from the first step on each frame |
 | Scenes loaded on demand | A static import in each day | The command line does not load three.js | The player waits for the scene before its first run |
 | Reports as generic rows | Custom markup per day | A new day needs no changes in the player | One layout for every day |
 | Registry as the source of progress | A separate progress file | Doors, routes and the command line cannot disagree | Type parameters are erased at the registry |
