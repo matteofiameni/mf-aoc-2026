@@ -2,6 +2,8 @@
 
 [Read the puzzle](https://adventofcode.com/2026/day/1)
 
+![Part 2 at container 903 of 1466: stacks of containers by ID in 3D, with the least common IDs so far.](../../docs/days/01.jpg)
+
 Count every ID in a hash map, rank the totals and multiply the first three IDs:
 most common first for part 1, least common first for part 2.
 Runs in O(n + k log k) for n containers and k distinct IDs. A tie for third place

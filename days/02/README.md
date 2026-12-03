@@ -2,6 +2,8 @@
 
 [Read the puzzle](https://adventofcode.com/2026/day/2)
 
+![Part 2 at instruction 77 of 120: the waypoint ring with the distance so far, and the instructions left per colour.](../../docs/days/02.jpg)
+
 The waypoint colors repeat in the order `roygbv`, so the distance to the next waypoint of
 a color depends only on the current color: `((to − from − 1) mod 6) + 1`, from 1 to 6
 steps. The solver adds these distances in one pass, without storing any waypoint.

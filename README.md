@@ -11,7 +11,7 @@ scale model of a factory, with one area per day and one numbered door per star.
 The goal is solvers whose execution can be inspected. Out of scope: benchmarking,
 downloading inputs, and distributing puzzle texts or personal inputs.
 
-![Overview of the website: a list of areas beside an isometric model of the factory, with two doors open.](docs/plant.png)
+![Overview of the website: a list of areas beside an isometric model of the factory, with the doors of the solved areas open.](docs/plant.jpg)
 
 ## Requirements
 
@@ -50,6 +50,20 @@ The table lists the solved days. Complexity refers to the solver, without record
 | --- | --- | --- | --- |
 | [1](days/01) | Goods in | Hash map count, then sort | O(n + k log k) for n items and k distinct IDs |
 | [2](days/02) | Foundry | Distance between colors in a repeating cycle; part 2 greedy on the count of each color | O(n) for n instructions |
+| [3](days/03) | Press shop | One canonical edge per square, the other corners checked in a flat grid; part 2 lets the edge tilt | O(t²) for t trees |
+
+## Preview
+
+Each solved day's run on its generated sample, paused about halfway through, with no
+download needed. Select an image to read how the day is solved.
+
+<table>
+<tr>
+<td width="33%"><a href="days/01"><img src="docs/days/01.jpg" alt="Day 1, Goods in. Part 2 at container 903 of 1466: stacks of containers by ID in 3D, with the least common IDs so far."></a><br><a href="days/01">1. Goods in</a></td>
+<td width="33%"><a href="days/02"><img src="docs/days/02.jpg" alt="Day 2, Foundry. Part 2 at instruction 77 of 120: the waypoint ring with the distance so far, and the instructions left per colour."></a><br><a href="days/02">2. Foundry</a></td>
+<td width="33%"><a href="days/03"><img src="docs/days/03.jpg" alt="Day 3, Press shop. Part 2 at tree 115 of 179: the press shop floor with the squares found so far drawn between trees, grouped by size."></a><br><a href="days/03">3. Press shop</a></td>
+</tr>
+</table>
 
 ## Architecture
 
@@ -133,9 +147,8 @@ grep -cE 'fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorag
 ### Player
 
 The player shows the goal, the current phase, the live table and the measured solver time
-next to the scene. Seeking moves the cursor; everything on screen follows from it.
-
-![Day player on the generated sample: container stacks in 3D beside a live ranking of IDs, with playback controls below.](docs/day.png)
+next to the scene. Seeking moves the cursor; everything on screen follows from it. The
+[preview](#preview) shows it on every solved day.
 
 ## Limitations
 
