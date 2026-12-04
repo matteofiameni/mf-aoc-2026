@@ -51,6 +51,7 @@ The table lists the solved days. Complexity refers to the solver, without record
 | [1](days/01) | Goods in | Hash map count, then sort | O(n + k log k) for n items and k distinct IDs |
 | [2](days/02) | Foundry | Distance between colors in a repeating cycle; part 2 greedy on the count of each color | O(n) for n instructions |
 | [3](days/03) | Press shop | One canonical edge per square, the other corners checked in a flat grid; part 2 lets the edge tilt | O(t²) for t trees |
+| [4](days/04) | Robot cells | Shortest period that fits the readable stripes, each try stopping at the first clash; part 2 joins the lines | O(n · p) for n stripes and answer p |
 
 ## Preview
 
@@ -62,6 +63,11 @@ download needed. Select an image to read how the day is solved.
 <td width="33%"><a href="days/01"><img src="docs/days/01.jpg" alt="Day 1, Goods in. Part 2 at container 903 of 1466: stacks of containers by ID in 3D, with the least common IDs so far."></a><br><a href="days/01">1. Goods in</a></td>
 <td width="33%"><a href="days/02"><img src="docs/days/02.jpg" alt="Day 2, Foundry. Part 2 at instruction 77 of 120: the waypoint ring with the distance so far, and the instructions left per colour."></a><br><a href="days/02">2. Foundry</a></td>
 <td width="33%"><a href="days/03"><img src="docs/days/03.jpg" alt="Day 3, Press shop. Part 2 at tree 115 of 179: the press shop floor with the squares found so far drawn between trees, grouped by size."></a><br><a href="days/03">3. Press shop</a></td>
+</tr>
+<tr>
+<td width="33%"><a href="days/04"><img src="docs/days/04.jpg" alt="Day 4, Robot cells. Part 2 at period 750 of 1500: the barcode wound on a print drum of 750 columns, with the clashing column turned to the front."></a><br><a href="days/04">4. Robot cells</a></td>
+<td width="33%"></td>
+<td width="33%"></td>
 </tr>
 </table>
 
