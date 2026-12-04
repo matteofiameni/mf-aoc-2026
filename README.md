@@ -153,8 +153,16 @@ grep -cE 'fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorag
 ### Player
 
 The player shows the goal, the current phase, the live table and the measured solver time
-next to the scene. Seeking moves the cursor; everything on screen follows from it. The
+next to the scene. Seeking moves the cursor; everything on screen follows from it. A scene
+plays step k while the cursor runs from k to k + 1, and the report already describes that
+step, so the two never disagree. The
 [preview](#preview) shows it on every solved day.
+
+Playback starts slowly: the first steps take a second each, so the viewer can see what a
+single step does. The speed then doubles every two steps until the rest of the run fits
+in about 20 seconds, whatever the number of steps. The speed depends only on the cursor,
+so a replay from the start slows down again. The constants are at the top of
+[`site/day.ts`](site/day.ts).
 
 ## Limitations
 

@@ -4,6 +4,16 @@ import { areas } from "./plant/areas.ts";
 import { escape, lamps, mark } from "./shell.ts";
 
 const RUN_SECONDS = 20;
+/** The first steps play at one per second, so the viewer can follow them. */
+const INTRO_STEPS = 3;
+const INTRO_RATE = 1;
+/** Steps over which the speed doubles after the intro, up to the cruise speed. */
+const RAMP_STEPS = 2;
+
+/** Steps per second at a cursor position. It depends only on the cursor, so seeking and replaying keep the same pace. */
+function speed(cursor: number, cruise: number): number {
+  return Math.min(cruise, INTRO_RATE * 2 ** (Math.max(0, cursor - INTRO_STEPS) / RAMP_STEPS));
+}
 
 /** Renders a day and returns the function that tears it down. */
 export function dayPage(app: HTMLElement, day: AnyDay): () => void {
@@ -103,7 +113,8 @@ export function dayPage(app: HTMLElement, day: AnyDay): () => void {
   function paint() {
     stage?.frame(cursor);
     seek.value = String(Math.floor(cursor));
-    const step = Math.min(Math.floor(cursor), run.steps.length);
+    // Scenes play step k while the cursor runs from k to k + 1: the report describes that step from its start.
+    const step = Math.min(Math.ceil(cursor), run.steps.length);
     if (step !== shown) describe(step);
     shown = step;
   }
@@ -131,7 +142,7 @@ export function dayPage(app: HTMLElement, day: AnyDay): () => void {
   }
 
   function tick(now: number) {
-    cursor = Math.min(end(), cursor + Math.max(0, (now - last) / 1000) * (end() / RUN_SECONDS));
+    cursor = Math.min(end(), cursor + Math.max(0, (now - last) / 1000) * speed(cursor, end() / RUN_SECONDS));
     last = now;
     paint();
     if (cursor >= end()) setPlaying(false);
