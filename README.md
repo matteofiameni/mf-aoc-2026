@@ -52,6 +52,7 @@ The table lists the solved days. Complexity refers to the solver, without record
 | [2](days/02) | Foundry | Distance between colors in a repeating cycle; part 2 greedy on the count of each color | O(n) for n instructions |
 | [3](days/03) | Press shop | One canonical edge per square, the other corners checked in a flat grid; part 2 lets the edge tilt | O(t²) for t trees |
 | [4](days/04) | Robot cells | Shortest period that fits the readable stripes, each try stopping at the first clash; part 2 joins the lines | O(n · p) for n stripes and answer p |
+| [5](days/05) | Paint line | Breadth-first search from 0 over the numbers on screen; part 2 caps the screen at four digits | O(v · b · d) for v numbers reached, b buttons, d digits |
 
 ## Preview
 
@@ -66,7 +67,7 @@ download needed. Select an image to read how the day is solved.
 </tr>
 <tr>
 <td width="33%"><a href="days/04"><img src="docs/days/04.jpg" alt="Day 4, Robot cells. Part 2 at period 750 of 1500: the barcode wound on a print drum of 750 columns, with the clashing column turned to the front."></a><br><a href="days/04">4. Robot cells</a></td>
-<td width="33%"></td>
+<td width="33%"><a href="days/05"><img src="docs/days/05.jpg" alt="Day 5, Paint line. Part 2 at number 3557 of 7114: the board of 10,000 swatches, one per four-digit number, painted by the fewest presses that reach each one."></a><br><a href="days/05">5. Paint line</a></td>
 <td width="33%"></td>
 </tr>
 </table>
