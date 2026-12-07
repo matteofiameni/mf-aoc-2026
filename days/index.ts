@@ -5,5 +5,6 @@ import { day03 } from "./03/index.ts";
 import { day04 } from "./04/index.ts";
 import { day05 } from "./05/index.ts";
 import { day06 } from "./06/index.ts";
+import { day07 } from "./07/index.ts";
 
-export const days: AnyDay[] = [day01, day02, day03, day04, day05, day06];
+export const days: AnyDay[] = [day01, day02, day03, day04, day05, day06, day07];
