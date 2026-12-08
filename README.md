@@ -55,6 +55,7 @@ The table lists the solved days. Complexity refers to the solver, without record
 | [5](days/05) | Paint line | Breadth-first search from 0 over the numbers on screen; part 2 caps the screen at four digits | O(v · b · d) for v numbers reached, b buttons, d digits |
 | [6](days/06) | Silo farm | Breadth-first waves from the corners of the grid; part 2 places every light from two waves and tries the eight symmetries | O(V) for V lights |
 | [7](days/07) | Boiler house | Walk back from the SHOVEL, then place forward as each instruction's locations become known; part 2 solves the instructions as linear equations, exact fractions in reduced row echelon form | O(r) for r instructions; part 2 O(r · n²) at worst for n locations |
+| [8](days/08) | Assembly | Run the string extension until it holds the password; part 2 traces every letter back to the seed through the block it copies | O(p) for a password ending at letter p; part 2 O(m · log log p) for m letters |
 
 ## Preview
 
@@ -74,7 +75,7 @@ download needed. Select an image to read how the day is solved.
 </tr>
 <tr>
 <td width="33%"><a href="days/07"><img src="docs/days/07.jpg" alt="Day 7, Boiler house. Part 2 at step 351 of 677: valves on the floor plan painted by how each location got its place, joined by the pipes of the instructions already complete."></a><br><a href="days/07">7. Boiler house</a></td>
-<td width="33%"></td>
+<td width="33%"><a href="days/08"><img src="docs/days/08.jpg" alt="Day 8, Assembly. Part 2 at step 45 of 89: a tower per letter of the password on a scale of powers of ten, one floor per hop, each chain painted by the seed letter it copies, the eighth landing on d."></a><br><a href="days/08">8. Assembly</a></td>
 <td width="33%"></td>
 </tr>
 </table>
