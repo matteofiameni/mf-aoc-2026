@@ -153,7 +153,9 @@ type State = { wires: Int8Array; end: Int32Array; laid: number };
 export const part2: Solver<Input, Step> = function* (input): Generator<Step, Answer, void> {
   const [loop] = yield* loops(input, 1);
   if (!loop) throw new Error("the traces cannot form a single loop");
-  return loop.reduce((total, trace, cell) => (trace < 0 ? total : total + printTime(trace, cell, input.width)), 0);
+  let total = 0;
+  for (let cell = 0; cell < loop.length; cell++) if (loop[cell]! >= 0) total += printTime(loop[cell]!, cell, input.width);
+  return total;
 };
 
 /**
@@ -164,28 +166,43 @@ export function* loops(input: Input, limit: number): Generator<Step, number[][],
   const { rows, height, width } = input;
   yield { kind: "board", rows };
   const cells = height * width;
+  // Plain loops over flat arrays: the command line times a single run, before the engine optimises.
+  const board = rows.join("");
   const open = new Uint8Array(cells);
+  /** Sides of each undamaged trace, 0 on damaged tiles and obstructions. */
+  const given = new Uint8Array(cells);
   let tiles = 0;
   for (let cell = 0; cell < cells; cell++) {
-    if (tileAt(input, cell) !== OBSTRUCTION) {
-      open[cell] = 1;
-      tiles++;
+    const tile = board[cell]!;
+    if (tile === OBSTRUCTION) continue;
+    open[cell] = 1;
+    tiles++;
+    if (tile !== DAMAGED) given[cell] = TRACES[traceOf.get(tile)!]!.sides;
+  }
+  // Wire across `side` of `cell`: 2 × cell for east, 2 × cell + 1 for south; -1 past the edge.
+  // Both tables are filled once, since the search reads them for every tile at every guess.
+  const across = new Int32Array(cells * SIDES);
+  const wires = new Int32Array(cells * SIDES);
+  for (let row = 0, cell = 0; row < height; row++) {
+    for (let column = 0; column < width; column++, cell++) {
+      const k = cell * SIDES;
+      across[k] = row > 0 ? cell - width : -1;
+      wires[k] = row > 0 ? 2 * (cell - width) + 1 : -1;
+      across[k + 1] = column < width - 1 ? cell + 1 : -1;
+      wires[k + 1] = column < width - 1 ? 2 * cell : -1;
+      across[k + 2] = row < height - 1 ? cell + width : -1;
+      wires[k + 2] = row < height - 1 ? 2 * cell + 1 : -1;
+      across[k + 3] = column > 0 ? cell - 1 : -1;
+      wires[k + 3] = column > 0 ? 2 * (cell - 1) : -1;
     }
   }
-  // Wire across `side` of `cell`: 2 × cell for east, 2 × cell + 1 for south.
-  const wireOf = (cell: number, side: number) => {
-    const other = neighbour(cell, side, input);
-    if (other < 0) return -1;
-    if (side === 1) return 2 * cell;
-    if (side === 2) return 2 * cell + 1;
-    return side === 0 ? 2 * other + 1 : 2 * other;
-  };
   const endsOf = (wire: number) => {
     const a = wire >> 1;
     return [a, wire & 1 ? a + width : a + 1] as const;
   };
 
-  const state: State = { wires: new Int8Array(2 * cells), end: Int32Array.from({ length: cells }, (_, i) => i), laid: 0 };
+  const state: State = { wires: new Int8Array(2 * cells), end: new Int32Array(cells), laid: 0 };
+  for (let cell = 0; cell < cells; cell++) state.end[cell] = cell;
   let depth = 0;
   /** Wires laid since the last read of it, to be yielded. */
   let fresh: number[] = [];
@@ -195,7 +212,8 @@ export function* loops(input: Input, limit: number): Generator<Step, number[][],
     const known = s.wires[wire]!;
     if (known !== 0) return known === value;
     s.wires[wire] = value;
-    const [a, b] = endsOf(wire);
+    const a = wire >> 1;
+    const b = wire & 1 ? a + width : a + 1;
     if (value === 1) {
       const ea = s.end[a]!;
       const eb = s.end[b]!;
@@ -220,7 +238,7 @@ export function* loops(input: Input, limit: number): Generator<Step, number[][],
       let laid = 0;
       let unknown = 0;
       for (let side = 0; side < SIDES; side++) {
-        const wire = wireOf(cell, side);
+        const wire = wires[cell * SIDES + side]!;
         if (wire < 0) continue;
         if (s.wires[wire] === 1) laid++;
         else if (s.wires[wire] === 0) unknown++;
@@ -229,11 +247,11 @@ export function* loops(input: Input, limit: number): Generator<Step, number[][],
       if (unknown === 0) continue;
       const value = laid === 2 ? -1 : laid + unknown === 2 ? 1 : 0;
       for (let side = 0; side < SIDES; side++) {
-        const wire = wireOf(cell, side);
+        const wire = wires[cell * SIDES + side]!;
         if (wire < 0 || s.wires[wire] !== 0) continue;
         if (value !== 0) {
           if (!set(s, wire, value, queue)) return false;
-        } else if (laid === 1 && s.laid + 1 < tiles && neighbour(cell, side, input) === s.end[cell]) {
+        } else if (laid === 1 && s.laid + 1 < tiles && across[cell * SIDES + side] === s.end[cell]) {
           if (!set(s, wire, -1, queue)) return false;
         }
       }
@@ -244,32 +262,36 @@ export function* loops(input: Input, limit: number): Generator<Step, number[][],
   const queue: number[] = [];
   let ok = true;
   for (let cell = 0; cell < cells && ok; cell++) {
-    const tile = tileAt(input, cell);
+    const sides = given[cell]!;
     for (let side = 0; side < SIDES && ok; side++) {
-      const other = neighbour(cell, side, input);
-      const sides = tile === OBSTRUCTION || tile === DAMAGED ? -1 : TRACES[traceOf.get(tile)!]!.sides;
-      const connects = sides >= 0 && ((sides >> side) & 1) === 1;
+      const other = across[cell * SIDES + side]!;
+      const connects = ((sides >> side) & 1) === 1;
       if (other < 0) {
         ok = !connects;
       } else if (!open[cell] || !open[other]) {
-        ok = !connects && set(state, wireOf(cell, side), -1, queue);
-      } else if (sides >= 0) {
-        ok = set(state, wireOf(cell, side), connects ? 1 : -1, queue);
+        ok = !connects && set(state, wires[cell * SIDES + side]!, -1, queue);
+      } else if (sides !== 0) {
+        ok = set(state, wires[cell * SIDES + side]!, connects ? 1 : -1, queue);
       }
     }
   }
   // Wires between two undamaged traces are on the board already; the rest are yielded.
-  const given = (cell: number) => tileAt(input, cell) !== DAMAGED;
-  fresh = fresh.filter((wire) => !endsOf(wire).every(given));
+  fresh = fresh.filter((wire) => {
+    const [a, b] = endsOf(wire);
+    return given[a] === 0 || given[b] === 0;
+  });
   if (!ok || !propagate(state, queue)) return [];
 
-  function* drain(guess: number): Generator<Step, void, void> {
+  // The steps of the wires laid since the last call, at the current depth.
+  const drain = (guess: number) => {
+    const steps: Step[] = [];
     for (const wire of fresh) {
       const [from, to] = endsOf(wire);
-      yield { kind: "wire", from, to, depth, guess: wire === guess };
+      steps.push({ kind: "wire", from, to, depth, guess: wire === guess });
     }
     fresh = [];
-  }
+    return steps;
+  };
 
   // Path ends first, then the tile with the fewest unknown wires; -1 once every wire is known.
   const choose = (s: State) => {
@@ -280,7 +302,7 @@ export function* loops(input: Input, limit: number): Generator<Step, number[][],
       let unknown = 0;
       let laid = 0;
       for (let side = 0; side < SIDES; side++) {
-        const wire = wireOf(cell, side);
+        const wire = wires[cell * SIDES + side]!;
         if (wire < 0) continue;
         if (s.wires[wire] === 0) unknown++;
         else if (s.wires[wire] === 1) laid++;
@@ -290,51 +312,72 @@ export function* loops(input: Input, limit: number): Generator<Step, number[][],
       if (score < fewest) {
         fewest = score;
         best = cell;
+        // A path end with two wires left is the best possible: one more is forced at once.
+        if (score <= 1) break;
       }
     }
     if (best < 0) return -1;
     for (let side = 0; side < SIDES; side++) {
-      const wire = wireOf(best, side);
+      const wire = wires[best * SIDES + side]!;
       if (wire >= 0 && s.wires[wire] === 0) return wire;
     }
     return -1;
   };
 
   const found: number[][] = [];
-  const traces = (s: State) =>
-    Array.from({ length: cells }, (_, cell) => {
-      if (!open[cell]) return -1;
+  const traces = (s: State) => {
+    const loop = new Array<number>(cells);
+    for (let cell = 0; cell < cells; cell++) {
       let sides = 0;
       for (let side = 0; side < SIDES; side++) {
-        const wire = wireOf(cell, side);
+        const wire = wires[cell * SIDES + side]!;
         if (wire >= 0 && s.wires[wire] === 1) sides |= 1 << side;
       }
-      return bySides.get(sides)!;
-    });
-
-  function* search(s: State): Generator<Step, void, void> {
-    yield* drain(-1);
-    const wire = choose(s);
-    if (wire < 0) {
-      if (s.laid === tiles) found.push(traces(s));
-      return;
+      loop[cell] = open[cell] ? bySides.get(sides)! : -1;
     }
-    for (const value of [1, -1] as const) {
-      const trial: State = { wires: s.wires.slice(), end: s.end.slice(), laid: s.laid };
-      const queue: number[] = [];
-      depth++;
-      const ok = set(trial, wire, value, queue) && propagate(trial, queue);
-      yield* drain(wire);
-      if (ok) yield* search(trial);
-      depth--;
-      if (found.length >= limit) return;
+    return loop;
+  };
+
+  // Depth-first search with an explicit stack rather than recursion: every step is yielded
+  // from here, not passed up through one generator per guess standing. A frame holds a state,
+  // the wire guessed on it and how many of its two trials, laid then ruled out, have run.
+  // The wires of a trial are at the depth of the stack; when a trial ends without a loop to
+  // return, the search retreats to the depth below.
+  yield* drain(-1);
+  const stack: { s: State; wire: number; tried: number }[] = [];
+  let current: State | null = state;
+  for (;;) {
+    if (current) {
+      const wire = choose(current);
+      if (wire >= 0) {
+        stack.push({ s: current, wire, tried: 0 });
+      } else {
+        if (current.laid === tiles) found.push(traces(current));
+        if (found.length >= limit || stack.length === 0) return found;
+        yield { kind: "retreat", depth: stack.length - 1 };
+      }
+      current = null;
+    }
+    const top = stack.at(-1);
+    if (!top) return found;
+    if (top.tried === 2) {
+      stack.pop();
+      if (stack.length === 0) return found;
+      yield { kind: "retreat", depth: stack.length - 1 };
+      continue;
+    }
+    const value = top.tried++ === 0 ? 1 : -1;
+    const trial: State = { wires: top.s.wires.slice(), end: top.s.end.slice(), laid: top.s.laid };
+    const queue: number[] = [];
+    depth = stack.length;
+    const ok = set(trial, top.wire, value, queue) && propagate(trial, queue);
+    yield* drain(top.wire);
+    if (ok) current = trial;
+    else {
       fresh = [];
-      yield { kind: "retreat", depth };
+      yield { kind: "retreat", depth: stack.length - 1 };
     }
   }
-
-  yield* search(state);
-  return found;
 }
 
 /** The trace that the two wires of `cell` form, from the sides they leave by. */
