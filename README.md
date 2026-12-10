@@ -57,6 +57,7 @@ The table lists the solved days. Complexity refers to the solver, without record
 | [7](days/07) | Boiler house | Walk back from the SHOVEL, then place forward as each instruction's locations become known; part 2 solves the instructions as linear equations, exact fractions in reduced row echelon form | O(r) for r instructions; part 2 O(r · n²) at worst for n locations |
 | [8](days/08) | Assembly | Run the string extension until it holds the password; part 2 traces every letter back to the seed through the block it copies | O(p) for a password ending at letter p; part 2 O(m · log log p) for m letters |
 | [9](days/09) | Test bench | Arc consistency between neighbouring tiles; part 2 lays the wires of one loop, ruling out early loops, with guesses and retreats | O(t) for t tiles; part 2 O(t) per guess |
+| [10](days/10) | Wrapping | Breadth-first shortest path per robot, each in an area of its own; part 2 A* over the positions of all the robots, estimated by exact distances of every pair | O(c) for c cells; part 2 O(r² · a²) for the estimate, r robots in areas of a cells, then a search bounded by aʳ |
 
 ## Preview
 
@@ -78,6 +79,11 @@ download needed. Select an image to read how the day is solved.
 <td width="33%"><a href="days/07"><img src="docs/days/07.jpg" alt="Day 7, Boiler house. Part 2 at step 351 of 677: valves on the floor plan painted by how each location got its place, joined by the pipes of the instructions already complete."></a><br><a href="days/07">7. Boiler house</a></td>
 <td width="33%"><a href="days/08"><img src="docs/days/08.jpg" alt="Day 8, Assembly. Part 2 at step 45 of 89: a tower per letter of the password on a scale of powers of ten, one floor per hop, each chain painted by the seed letter it copies, the eighth landing on d."></a><br><a href="days/08">8. Assembly</a></td>
 <td width="33%"><a href="days/09"><img src="docs/days/09.jpg" alt="Day 9, Test bench. Part 2 at step 611 of 1221: the mainboard with undamaged traces in tin and the wires laid so far painted by trace, a chip on every obstruction."></a><br><a href="days/09">9. Test bench</a></td>
+</tr>
+<tr>
+<td width="33%"><a href="days/10"><img src="docs/days/10.jpg" alt="Day 10, Wrapping. Part 2 at step 363 of 725: five regions of mazes with crystal walls in ice, trails in the paint of each region, and the two robots of the largest region halfway to their shelters."></a><br><a href="days/10">10. Wrapping</a></td>
+<td width="33%"></td>
+<td width="33%"></td>
 </tr>
 </table>
 
