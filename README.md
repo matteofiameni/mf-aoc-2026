@@ -11,7 +11,7 @@ scale model of a factory, with one area per day and one numbered door per star.
 The goal is solvers whose execution can be inspected. Out of scope: benchmarking,
 downloading inputs, and distributing puzzle texts or personal inputs.
 
-![Overview of the website: a list of areas beside an isometric model of the factory, with the doors of the solved areas open.](docs/plant.jpg)
+![Overview of the website: a list of areas beside an isometric model of the factory, with every door open after the last star.](docs/plant.jpg)
 
 ## Requirements
 
@@ -59,6 +59,7 @@ The table lists the solved days. Complexity refers to the solver, without record
 | [9](days/09) | Test bench | Arc consistency between neighbouring tiles; part 2 lays the wires of one loop, ruling out early loops, with guesses and retreats | O(t) for t tiles; part 2 O(t) per guess |
 | [10](days/10) | Wrapping | Breadth-first shortest path per robot, each in an area of its own; part 2 A* over the positions of all the robots, estimated by exact distances of every pair | O(c) for c cells; part 2 O(r² · a²) for the estimate, r robots in areas of a cells, then a search bounded by aʳ |
 | [11](days/11) | Cold store | Run the program line by line on an arbitrary-precision accumulator; part 2 runs it backwards from the item over unions of ranges | O(n) for n instructions; part 2 O(n · r log r) for r ranges |
+| [12](days/12) | Shipping | Every room built as a block, level by level, keeping only its live doorways and the distances between them; Dijkstra over the tiles of each template | O(L · k · b · t·p log(t·p)) for L levels, k rooms, t tiles per template, p live doorways per tile and b per block |
 
 ## Preview
 
@@ -84,7 +85,7 @@ download needed. Select an image to read how the day is solved.
 <tr>
 <td width="33%"><a href="days/10"><img src="docs/days/10.jpg" alt="Day 10, Wrapping. Part 2 at step 363 of 725: five regions of mazes with crystal walls in ice, trails in the paint of each region, and the two robots of the largest region halfway to their shelters."></a><br><a href="days/10">10. Wrapping</a></td>
 <td width="33%"><a href="days/11"><img src="docs/days/11.jpg" alt="Day 11, Cold store. Part 2 at step 54 of 105: the aisle on a signed logarithmic scale with racks and gates of ice at the thresholds, frosted where the locations that still reach the item lie, one range wide."></a><br><a href="days/11">11. Cold store</a></td>
-<td width="33%"></td>
+<td width="33%"><a href="days/12"><img src="docs/days/12.jpg" alt="Day 12, Shipping. Part 1 at step 163 of 325: the floor plan of room W at level 5, crates on solid tiles and belts on the others, the shortest ways between its three live doorways lit, and a rack of pallets for the blocks composed so far."></a><br><a href="days/12">12. Shipping</a></td>
 </tr>
 </table>
 
